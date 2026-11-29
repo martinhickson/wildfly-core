@@ -633,6 +633,14 @@
         <dependency>
             <groupId>org.wildfly.core</groupId>
             <artifactId>wildfly-cli</artifactId>
+            <exclusions>
+                <!-- The CLI shades the martinhickson/jsonp-api jakarta.json fork; the feature pack
+                     keeps the upstream org.glassfish:jakarta.json declared directly below. -->
+                <exclusion>
+                    <groupId>io.github.martinhickson</groupId>
+                    <artifactId>jakarta.json</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>

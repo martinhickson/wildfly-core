@@ -771,9 +771,13 @@
         </dependency>
 
         <!-- Dependency needed by the CLI fat jar (client classifier) to support JBoss Log Manager JSON Formatter 
-             that still depends on EE8 javax.json API -->
+             that still depends on EE8 javax.json API. Uses the martinhickson/jsonp-api fork of
+             org.glassfish:jakarta.json:1.1.6, which limits the JSON parser nesting depth
+             (jakartaee/jsonp-api#488) so deeply nested log documents cannot exhaust the stack.
+             The wildcard exclusion drops the fork's transitive jakarta.json-api: the same javax.json
+             API the formatter needs is bundled inside this jar. -->
         <dependency>
-            <groupId>org.glassfish</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>jakarta.json</artifactId>
             <exclusions>
                 <exclusion>

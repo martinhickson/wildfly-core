@@ -51,6 +51,22 @@
             </exclusions>
         </dependency>
 
+        <!-- The wildfly-cli shaded artifact model includes the martinhickson/jsonp-api fork of
+             org.glassfish:jakarta.json (the JSON parser nesting depth limit, jakartaee/jsonp-api#488),
+             so the assemble-shaded-artifact task of the tools package needs this coordinate declared
+             directly to resolve its version. No JBoss module references it; it is not packaged as
+             server module content. -->
+        <dependency>
+            <groupId>io.github.martinhickson</groupId>
+            <artifactId>jakarta.json</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
         <!-- Jakarta EE 10+ JSonP API and Impl -->
         <dependency>
             <groupId>jakarta.json</groupId>

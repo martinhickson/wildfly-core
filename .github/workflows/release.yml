@@ -377,7 +377,7 @@ jobs:
           # reactor coordinates no longer shadow the ancient org.wildfly.core:* transitives
           # of wildfly-legacy-versions that the reactor normally replaces by GA match.
           mvn -B -ntp deploy -DskipTests=true -DnoCompile ${DEPLOY_AT_END} \
-              -DaltDeploymentRepository=github::default::https://maven.pkg.github.com/${{ github.repository }} || rc=$?
+              -DaltDeploymentRepository=github::https://maven.pkg.github.com/${{ github.repository }} || rc=$?
           if [ -d /tmp/ghp-pom-backup ]; then
             find /tmp/ghp-pom-backup -name pom.xml -print0 |
               while IFS= read -r -d '' src; do

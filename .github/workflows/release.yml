@@ -28,11 +28,14 @@ on:
         required: false
         default: true
         type: boolean
-      central_group_id:
-        description: 'Maven groupId for Maven Central (verified namespace)'
+      release_group_id:
+        description: 'Maven groupId for the GitHub Packages and Maven Central deploys'
         required: false
         default: 'io.github.martinhickson'
-        type: string
+        type: choice
+        options:
+          - 'io.github.martinhickson'
+          - 'org.wildfly.core'
 
 jobs:
   release:
@@ -161,7 +164,7 @@ jobs:
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           MAVEN_CENTRAL_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_CENTRAL_GPG_PRIVATE_KEY }}
           MAVEN_CENTRAL_GPG_PASSPHRASE: ${{ secrets.MAVEN_CENTRAL_GPG_PASSPHRASE }}
-          CENTRAL_GROUP_ID: ${{ github.event.inputs.central_group_id }}
+          CENTRAL_GROUP_ID: ${{ github.event.inputs.release_group_id }}
         run: |
           set -euo pipefail
           if ! grep -q '<id>central-release</id>' pom.xml; then
@@ -238,7 +241,7 @@ jobs:
           if [ -s /tmp/central-rewritten-files ]; then
             git checkout --pathspec-from-file=/tmp/central-rewritten-files
           fi
-          if grep -R --include='*.xml' --include='*.yaml' --include='*.yml' --include='*.properties' \
+          if [ "${CENTRAL_GROUP_ID}" != "org.wildfly.core" ] && grep -R --include='*.xml' --include='*.yaml' --include='*.yml' --include='*.properties' \
               --exclude-dir=target --exclude-dir=.git --exclude-dir=.github -n "${CENTRAL_GROUP_ID}" . ; then
             echo "::error::Maven Central groupId was left in a source file after restore"
             exit 1
@@ -292,6 +295,9 @@ jobs:
 
       - name: Deploy artifacts to GitHub Maven Packages (Optional)
         if: ${{ github.event.inputs.upload_to_github_packages == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_GROUP_ID: ${{ github.event.inputs.release_group_id }}
         run: |
           mkdir -p ~/.m2
           cat <<EOF > ~/.m2/settings.xml
@@ -325,8 +331,63 @@ jobs:
             </activeProfiles>
           </settings>
           EOF
-          mvn -B -ntp deploy -DskipTests=true -DdeployAtEnd=true \
-              -DaltDeploymentRepository=github::default::https://maven.pkg.github.com/${{ github.repository }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Deploy under the chosen groupId the same way the Maven Central step does:
+          # back up the poms, rewrite the reactor coordinates and the module templates,
+          # then deploy and restore. deployAtEnd is dropped in the rewritten run so the
+          # galleon feature pack is in the local repository before the build module
+          # provisions it.
+          DEPLOY_AT_END="-DdeployAtEnd=true"
+          if [ "${RELEASE_GROUP_ID}" != "org.wildfly.core" ]; then
+            rm -rf /tmp/ghp-pom-backup
+            find . -name pom.xml -not -path './.git/*' -not -path '*/target/*' -print0 |
+              while IFS= read -r -d '' pom; do
+                mkdir -p "/tmp/ghp-pom-backup/$(dirname "$pom")"
+                cp "$pom" "/tmp/ghp-pom-backup/$pom"
+              done
+            sed -i 's/\r$//' .github/scripts/rewrite-group-id.sh
+            chmod +x .github/scripts/rewrite-group-id.sh
+            .github/scripts/rewrite-group-id.sh org.wildfly.core "${RELEASE_GROUP_ID}"
+            find . -type f \( -name '*.xml' -o -name '*.yaml' -o -name '*.yml' -o -name '*.properties' \) \
+              -not -path './.git/*' -not -path './.github/*' -print0 |
+              while IFS= read -r -d '' file; do
+                if grep -q 'org\.wildfly\.core:' "$file"; then
+                  sed -i "s|org\\.wildfly\\.core:|${RELEASE_GROUP_ID}:|g" "$file"
+                fi
+                if grep -q 'org\.wildfly\.core\.wildfly-.*\.shaded' "$file"; then
+                  sed -i \
+                    -e "s|org\\.wildfly\\.core\\.wildfly-cli\\.shaded|${RELEASE_GROUP_ID}.wildfly-cli.shaded|g" \
+                    -e "s|org\\.wildfly\\.core\\.wildfly-elytron-tool-wrapper\\.shaded|${RELEASE_GROUP_ID}.wildfly-elytron-tool-wrapper.shaded|g" \
+                    "$file"
+                fi
+              done
+            # The feature-pack work dirs and the first build's shaded packages use the
+            # original groupId. Drop them so this deploy copies the rewritten sources.
+            find . -type d \( \
+                -path '*/target/module-templates' -o \
+                -path '*/galleon-feature-pack/target/resources' -o \
+                -path '*/target/resources/packages/org.wildfly.core.wildfly-cli.shaded' -o \
+                -path '*/target/resources/packages/org.wildfly.core.wildfly-elytron-tool-wrapper.shaded' \
+              \) -print0 | xargs -0 -r rm -rf
+            DEPLOY_AT_END=""
+          fi
+          rc=0
+          mvn -B -ntp deploy -DskipTests=true ${DEPLOY_AT_END} \
+              -DaltDeploymentRepository=github::default::https://maven.pkg.github.com/${{ github.repository }} || rc=$?
+          if [ -d /tmp/ghp-pom-backup ]; then
+            find /tmp/ghp-pom-backup -name pom.xml -print0 |
+              while IFS= read -r -d '' src; do
+                rel="${src#/tmp/ghp-pom-backup/}"
+                cp "$src" "$rel"
+              done
+          fi
+          git diff --name-only | grep -v -e '/pom\.xml$' -e '^pom\.xml$' > /tmp/ghp-rewritten-files || true
+          if [ -s /tmp/ghp-rewritten-files ]; then
+            git checkout --pathspec-from-file=/tmp/ghp-rewritten-files
+          fi
+          if [ "${RELEASE_GROUP_ID}" != "org.wildfly.core" ] && grep -R --include='*.xml' --include='*.yaml' --include='*.yml' --include='*.properties' \
+              --exclude-dir=target --exclude-dir=.git --exclude-dir=.github -n "${RELEASE_GROUP_ID}" . ; then
+            echo "::error::Release groupId was left in a source file after restore"
+            exit 1
+          fi
+          exit $rc
 

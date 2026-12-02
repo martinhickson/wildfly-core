@@ -243,10 +243,12 @@ jobs:
               # The parent is included because the groupId rewrite points these jars
               # at this reactor parent rather than the public WildFly parent.
               PROJECT_LIST='.,cli,controller,server'
+              INSTALL_ALSO_MAKE=true
               echo "Maven Central package set: Limited (wildfly-core-parent, wildfly-cli, wildfly-controller, wildfly-server)"
               ;;
             "Full Package Set")
               PROJECT_LIST='!testsuite/standalone,!testsuite/elytron,!testsuite/embedded,!testsuite/scripts,!testsuite/unstable-api-annotation/tests,!testsuite/unstable-api-annotation/feature-pack/feature-pack,!component-matrix-builder'
+              INSTALL_ALSO_MAKE=false
               echo "Maven Central package set: Full"
               ;;
             *)
@@ -254,6 +256,13 @@ jobs:
               exit 1
               ;;
           esac
+          if [ "${INSTALL_ALSO_MAKE}" = true ]; then
+            # The groupId rewrite makes reactor dependencies such as
+            # wildfly-controller-client look like unpublished Central artifacts.
+            # Install them locally, then deploy only PROJECT_LIST.
+            mvn -B -ntp install -pl "${PROJECT_LIST}" -am -DskipTests -Denforcer.skip -Dcheckstyle.skip \
+              -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true
+          fi
           mvn -B -ntp deploy -Pcentral-release -DskipTests -Denforcer.skip -Dcheckstyle.skip \
             -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true \
             -pl "${PROJECT_LIST}" \

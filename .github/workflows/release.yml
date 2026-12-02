@@ -245,9 +245,11 @@ jobs:
               # at this reactor parent rather than the public WildFly parent.
               # Imported reactor POMs such as wildfly-core-testbom are not Maven -am
               # dependencies, so install the rewritten reactor before deploying.
-              PROJECT_LIST='.,cli,controller,server'
+              # The test BOM is published too: Central builds each POM's model from
+              # the bundle, and these artifacts import wildfly-core-testbom.
+              PROJECT_LIST='.,testbom,cli,controller,server'
               INSTALL_LIST="${REACTOR_INSTALL}"
-              echo "Maven Central package set: Limited (wildfly-core-parent, wildfly-cli, wildfly-controller, wildfly-server)"
+              echo "Maven Central package set: Limited (wildfly-core-parent, wildfly-core-testbom, wildfly-cli, wildfly-controller, wildfly-server)"
               ;;
             "Full Package Set")
               PROJECT_LIST="${REACTOR_INSTALL}"

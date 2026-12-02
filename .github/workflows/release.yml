@@ -33,6 +33,14 @@ on:
         required: false
         default: 'io.github.martinhickson'
         type: string
+      central_package_set:
+        description: 'Maven Central package set'
+        required: true
+        default: 'Limited Package Set'
+        type: choice
+        options:
+          - Limited Package Set
+          - Full Package Set
 
 jobs:
   release:
@@ -224,9 +232,28 @@ jobs:
           </settings>
           EOF
           echo "${MAVEN_CENTRAL_GPG_PRIVATE_KEY}" | gpg --batch --import --pinentry-mode loopback
+          PACKAGE_SET="${{ github.event.inputs.central_package_set }}"
+          case "${PACKAGE_SET}" in
+            "Limited Package Set")
+              # BASE-474431 lists wildfly-controller and wildfly-server. The same
+              # ticket records that wildfly-cli still shades the vulnerable artifact.
+              # The parent is included because the groupId rewrite points these jars
+              # at this reactor parent rather than the public WildFly parent.
+              PROJECT_LIST='.,cli,controller,server'
+              echo "Maven Central package set: Limited (wildfly-core-parent, wildfly-cli, wildfly-controller, wildfly-server)"
+              ;;
+            "Full Package Set")
+              PROJECT_LIST='!testsuite/standalone,!testsuite/elytron,!testsuite/embedded,!testsuite/scripts,!component-matrix-builder'
+              echo "Maven Central package set: Full"
+              ;;
+            *)
+              echo "::error::Unknown Maven Central package set: ${PACKAGE_SET}"
+              exit 1
+              ;;
+          esac
           mvn -B -ntp deploy -Pcentral-release -DskipTests -Denforcer.skip -Dcheckstyle.skip \
             -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true \
-            -pl '!testsuite/standalone,!testsuite/elytron,!testsuite/embedded,!testsuite/scripts,!component-matrix-builder' \
+            -pl "${PROJECT_LIST}" \
             -Dmaven.javadoc.failOnError=false \
             -Dgpg.passphrase="${MAVEN_CENTRAL_GPG_PASSPHRASE}"
           find /tmp/pom-backup -name pom.xml -print0 |

@@ -280,10 +280,34 @@ jobs:
           if [ -s /tmp/central-rewritten-files ]; then
             git checkout --pathspec-from-file=/tmp/central-rewritten-files
           fi
-          if [ "${CENTRAL_GROUP_ID}" != "org.wildfly.core" ] && grep -R --include='*.xml' --include='*.yaml' --include='*.yml' --include='*.properties' \
-              --exclude-dir=target --exclude-dir=.git --exclude-dir=.github -n "${CENTRAL_GROUP_ID}" . ; then
-            echo "::error::Maven Central groupId was left in a source file after restore"
-            exit 1
+          # The jakarta.json fork keeps this groupId on purpose. A restored reactor
+          # groupId is still a failure: its artifactId is not jakarta.json.
+          if [ "${CENTRAL_GROUP_ID}" != "org.wildfly.core" ]; then
+            leftover=0
+            while IFS= read -r hit; do
+              file=${hit%%:*}
+              rest=${hit#*:}
+              line=${rest%%:*}
+              text=$(sed -n "${line}p" "$file")
+              case "$text" in
+                *jakarta.json*|*jsonp-api*) continue ;;
+              esac
+              case "$text" in
+                *"<groupId>${CENTRAL_GROUP_ID}</groupId>"*)
+                  next=$(sed -n "$((line + 1))p" "$file")
+                  case "$next" in
+                    *"<artifactId>jakarta.json</artifactId>"*) continue ;;
+                  esac
+                  ;;
+              esac
+              echo "$hit"
+              leftover=1
+            done < <(grep -R --include='*.xml' --include='*.yaml' --include='*.yml' --include='*.properties' \
+                --exclude-dir=target --exclude-dir=.git --exclude-dir=.github -n "${CENTRAL_GROUP_ID}" . || true)
+            if [ "$leftover" -eq 1 ]; then
+              echo "::error::Maven Central groupId was left in a source file after restore"
+              exit 1
+            fi
           fi
 
       - name: Commit version changes
@@ -428,10 +452,34 @@ jobs:
           if [ -s /tmp/ghp-rewritten-files ]; then
             git checkout --pathspec-from-file=/tmp/ghp-rewritten-files
           fi
-          if [ "${RELEASE_GROUP_ID}" != "org.wildfly.core" ] && grep -R --include='*.xml' --include='*.yaml' --include='*.yml' --include='*.properties' \
-              --exclude-dir=target --exclude-dir=.git --exclude-dir=.github -n "${RELEASE_GROUP_ID}" . ; then
-            echo "::error::Release groupId was left in a source file after restore"
-            exit 1
+          # The jakarta.json fork keeps this groupId on purpose. A restored reactor
+          # groupId is still a failure: its artifactId is not jakarta.json.
+          if [ "${RELEASE_GROUP_ID}" != "org.wildfly.core" ]; then
+            leftover=0
+            while IFS= read -r hit; do
+              file=${hit%%:*}
+              rest=${hit#*:}
+              line=${rest%%:*}
+              text=$(sed -n "${line}p" "$file")
+              case "$text" in
+                *jakarta.json*|*jsonp-api*) continue ;;
+              esac
+              case "$text" in
+                *"<groupId>${RELEASE_GROUP_ID}</groupId>"*)
+                  next=$(sed -n "$((line + 1))p" "$file")
+                  case "$next" in
+                    *"<artifactId>jakarta.json</artifactId>"*) continue ;;
+                  esac
+                  ;;
+              esac
+              echo "$hit"
+              leftover=1
+            done < <(grep -R --include='*.xml' --include='*.yaml' --include='*.yml' --include='*.properties' \
+                --exclude-dir=target --exclude-dir=.git --exclude-dir=.github -n "${RELEASE_GROUP_ID}" . || true)
+            if [ "$leftover" -eq 1 ]; then
+              echo "::error::Release groupId was left in a source file after restore"
+              exit 1
+            fi
           fi
           exit $rc
 

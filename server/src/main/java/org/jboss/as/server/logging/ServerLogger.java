@@ -641,14 +641,14 @@ public interface ServerLogger extends BasicLogger {
     @Message(id = 75, value = "Unable to load properties from URL '%s'")
     String unableToLoadProperties(URL url);
 
-    /**
-     * Creates an error message indicating creating a security vault failed.
-     *
-     * @param cause the problem
-     * @param msg the problem (for use in the message)
-     *
-     * @return a RuntimeException wrapper
-     */
+//    /**
+//     * Creates an error message indicating creating a security vault failed.
+//     *
+//     * @param cause the problem
+//     * @param msg the problem (for use in the message)
+//     *
+//     * @return a RuntimeException wrapper
+//     */
 //    @Message(id = 76, value = "Error initializing vault --  %s")
 //    VaultReaderException cannotCreateVault(@Param Throwable cause, Throwable msg);
 
@@ -1479,6 +1479,29 @@ public interface ServerLogger extends BasicLogger {
 
     @Message(id = 311, value = "Cannot create a ServerEnvironment for an embedded server")
     IllegalStateException cannotCreateServerEnvironment();
+
+    @LogMessage(level = Logger.Level.ERROR)
+    @Message(id = 312, value = "Caught exception during shutdown")
+    void caughtExceptionDuringShutdown(@Cause Throwable e);
+
+    @LogMessage(level = Logger.Level.ERROR)
+    @Message(id = 313, value = "Caught exception during server suspend")
+    void suspendFailed(@Cause Throwable e);
+
+    @LogMessage(level = Logger.Level.ERROR)
+    @Message(id = 314, value = "Caught exception during server resume")
+    void resumeFailed(@Cause Throwable e);
+
+    @LogMessage(level = ERROR)
+    @Message(id = 315, value = "Failed to restore file %s after failing to initialize the git repository %s -- Cause: %s")
+    void failedToRestoreConfiguration(Path failed, String repository, String cause);
+
+    @LogMessage(level = WARN)
+    @Message(id = 316, value = "Server started as %s. If this user has elevated privileges, it is discouraged to run the server under this account, as it can compromise system security. You can dismiss this warning by starting the server with: -Djboss.ignore.root.username.warning=true")
+    void startedWithRootUser(String userName);
+
+    @Message(id = 317, value = "Deployment name %s contains illegal path traversal sequences")
+    IllegalArgumentException illegalPathTraversalInDeploymentName(String deploymentManagementName);
 
     ////////////////////////////////////////////////
     //Messages without IDs

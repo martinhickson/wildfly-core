@@ -236,19 +236,22 @@ jobs:
           EOF
           echo "${MAVEN_CENTRAL_GPG_PRIVATE_KEY}" | gpg --batch --import --pinentry-mode loopback
           PACKAGE_SET="${{ github.event.inputs.central_package_set }}"
+          REACTOR_INSTALL='!testsuite/standalone,!testsuite/elytron,!testsuite/embedded,!testsuite/scripts,!testsuite/unstable-api-annotation/tests,!testsuite/unstable-api-annotation/feature-pack/feature-pack,!component-matrix-builder'
           case "${PACKAGE_SET}" in
             "Limited Package Set")
               # BASE-474431 lists wildfly-controller and wildfly-server. The same
               # ticket records that wildfly-cli still shades the vulnerable artifact.
               # The parent is included because the groupId rewrite points these jars
               # at this reactor parent rather than the public WildFly parent.
+              # Imported reactor POMs such as wildfly-core-testbom are not Maven -am
+              # dependencies, so install the rewritten reactor before deploying.
               PROJECT_LIST='.,cli,controller,server'
-              INSTALL_ALSO_MAKE=true
+              INSTALL_LIST="${REACTOR_INSTALL}"
               echo "Maven Central package set: Limited (wildfly-core-parent, wildfly-cli, wildfly-controller, wildfly-server)"
               ;;
             "Full Package Set")
-              PROJECT_LIST='!testsuite/standalone,!testsuite/elytron,!testsuite/embedded,!testsuite/scripts,!testsuite/unstable-api-annotation/tests,!testsuite/unstable-api-annotation/feature-pack/feature-pack,!component-matrix-builder'
-              INSTALL_ALSO_MAKE=false
+              PROJECT_LIST="${REACTOR_INSTALL}"
+              INSTALL_LIST=''
               echo "Maven Central package set: Full"
               ;;
             *)
@@ -256,11 +259,8 @@ jobs:
               exit 1
               ;;
           esac
-          if [ "${INSTALL_ALSO_MAKE}" = true ]; then
-            # The groupId rewrite makes reactor dependencies such as
-            # wildfly-controller-client look like unpublished Central artifacts.
-            # Install them locally, then deploy only PROJECT_LIST.
-            mvn -B -ntp install -pl "${PROJECT_LIST}" -am -DskipTests -Denforcer.skip -Dcheckstyle.skip \
+          if [ -n "${INSTALL_LIST}" ]; then
+            mvn -B -ntp install -pl "${INSTALL_LIST}" -DskipTests -Denforcer.skip -Dcheckstyle.skip \
               -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true
           fi
           mvn -B -ntp deploy -Pcentral-release -DskipTests -Denforcer.skip -Dcheckstyle.skip \

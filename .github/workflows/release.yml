@@ -443,9 +443,10 @@ jobs:
           # groupId rewrite fails while resolving org.wildfly.core:wildfly-cli.
           # galleon.skip covers galleon-maven-plugin; wildfly.provision.skip covers
           # wildfly-maven-plugin. The unstable-api feature pack is built by
-          # wildfly-galleon-maven-plugin, which has no skip, so the testsuite
-          # is left out of this deploy.
-          TESTSUITE_EXCLUDE='!testsuite,!testsuite/shared,!testsuite/test-runner,!testsuite/standalone,!testsuite/elytron,!testsuite/embedded,!testsuite/scripts,!testsuite/unstable-api-annotation,!testsuite/unstable-api-annotation/feature-pack,!testsuite/unstable-api-annotation/feature-pack/feature-pack,!testsuite/unstable-api-annotation/feature-pack/subsystem,!testsuite/unstable-api-annotation/tests'
+          # wildfly-galleon-maven-plugin, which has no skip. Product modules
+          # such as the installation manager depend on testsuite-shared, so
+          # that jar stays in the deploy.
+          TESTSUITE_EXCLUDE='!testsuite/unstable-api-annotation/feature-pack/feature-pack,!testsuite/unstable-api-annotation/tests'
           mvn -B -ntp deploy -DskipTests=true -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true ${DEPLOY_AT_END} \
               -pl "${TESTSUITE_EXCLUDE}" \
               -DaltDeploymentRepository=github::https://maven.pkg.github.com/${{ github.repository }} || rc=$?

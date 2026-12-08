@@ -441,7 +441,9 @@ jobs:
           # of wildfly-legacy-versions that the reactor normally replaces by GA match.
           # The install step already provisioned the server. Provisioning again after the
           # groupId rewrite fails while resolving org.wildfly.core:wildfly-cli.
-          mvn -B -ntp deploy -DskipTests=true -DnoCompile -Dgalleon.skip=true ${DEPLOY_AT_END} \
+          # galleon.skip covers galleon-maven-plugin; wildfly.provision.skip covers
+          # wildfly-maven-plugin in the testsuite modules.
+          mvn -B -ntp deploy -DskipTests=true -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true ${DEPLOY_AT_END} \
               -DaltDeploymentRepository=github::https://maven.pkg.github.com/${{ github.repository }} || rc=$?
           if [ -d /tmp/ghp-pom-backup ]; then
             find /tmp/ghp-pom-backup -name pom.xml -print0 |

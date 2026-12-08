@@ -439,7 +439,9 @@ jobs:
           # under the chosen groupId. Recompiling here would also fail: the rewritten
           # reactor coordinates no longer shadow the ancient org.wildfly.core:* transitives
           # of wildfly-legacy-versions that the reactor normally replaces by GA match.
-          mvn -B -ntp deploy -DskipTests=true -DnoCompile ${DEPLOY_AT_END} \
+          # The install step already provisioned the server. Provisioning again after the
+          # groupId rewrite fails while resolving org.wildfly.core:wildfly-cli.
+          mvn -B -ntp deploy -DskipTests=true -DnoCompile -Dgalleon.skip=true ${DEPLOY_AT_END} \
               -DaltDeploymentRepository=github::https://maven.pkg.github.com/${{ github.repository }} || rc=$?
           if [ -d /tmp/ghp-pom-backup ]; then
             find /tmp/ghp-pom-backup -name pom.xml -print0 |

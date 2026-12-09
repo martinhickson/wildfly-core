@@ -44,51 +44,23 @@ project_artifact_id() {
   ' "$1"
 }
 
-project_name() {
-  awk '
-    /<parent>/ { parent = 1 }
-    /<\/parent>/ { parent = 0 }
-    parent == 0 && /<name>/ {
-      line = $0
-      sub(/.*<name>/, "", line)
-      sub(/<\/name>.*/, "", line)
-      print line
-      exit
-    }
-  ' "$1"
-}
-
-declare -A name_to_id
-declare -A name_to_pom
+declare -A id_to_pom
 while IFS= read -r pom_path; do
-  module_name=$(project_name "${pom_path}")
-  [ -n "${module_name}" ] || continue
   module_id=$(project_artifact_id "${pom_path}")
-  if [ -n "${name_to_id[${module_name}]:-}" ] && [ "${name_to_id[${module_name}]}" != "${module_id}" ]; then
-    echo "Two modules share the name ${module_name}"
-    exit 1
-  fi
-  name_to_id["${module_name}"]="${module_id}"
-  name_to_pom["${module_name}"]="${pom_path#./}"
+  [ -n "${module_id}" ] || continue
+  id_to_pom["${module_id}"]="${pom_path#./}"
 done < <(find . -name pom.xml -not -path './.git/*' -not -path '*/target/*')
 
 pom_paths=()
 artifact_ids=()
-while IFS= read -r line; do
-  case "${line}" in
-    *"Building "*" ${RELEASE_VERSION}"*"["*"/"*"]"*) ;;
-    *) continue ;;
-  esac
-  rest=${line#*Building }
-  module_name=${rest%% ${RELEASE_VERSION}*}
-  module_id=${name_to_id[${module_name}]:-}
-  if [ -z "${module_id}" ]; then
-    echo "No artifactId for reactor module: ${module_name}"
-    exit 1
-  fi
-  pom_paths+=("${name_to_pom[${module_name}]}")
+declare -A seen_id
+while read -r module_id; do
+  [ -n "${id_to_pom[${module_id}]:-}" ] || continue
+  [ -n "${seen_id[${module_id}]:-}" ] && continue
+  seen_id["${module_id}"]=1
+  pom_paths+=("${id_to_pom[${module_id}]}")
   artifact_ids+=("${module_id}")
-done < "${install_log}"
+done < <(grep -oE ' @ [A-Za-z0-9._-]+ ---' "${install_log}" | sed -E 's/^ @ //; s/ ---$//')
 rm -f "${install_log}"
 if [ "${#artifact_ids[@]}" -eq 0 ]; then
   echo "The install log did not list the reactor modules"

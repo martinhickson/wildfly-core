@@ -44,19 +44,57 @@ project_artifact_id() {
   ' "$1"
 }
 
+project_name() {
+  awk '
+    /<parent>/ { parent = 1 }
+    /<\/parent>/ { parent = 0 }
+    parent == 0 && /<name>/ {
+      line = $0
+      sub(/.*<name>/, "", line)
+      sub(/<\/name>.*/, "", line)
+      print line
+      exit
+    }
+  ' "$1"
+}
+
+declare -A name_to_id
+declare -A name_to_pom
+while IFS= read -r pom_path; do
+  module_name=$(project_name "${pom_path}")
+  [ -n "${module_name}" ] || continue
+  module_id=$(project_artifact_id "${pom_path}")
+  if [ -n "${name_to_id[${module_name}]:-}" ] && [ "${name_to_id[${module_name}]}" != "${module_id}" ]; then
+    echo "Two modules share the name ${module_name}"
+    exit 1
+  fi
+  name_to_id["${module_name}"]="${module_id}"
+  name_to_pom["${module_name}"]="${pom_path#./}"
+done < <(find . -name pom.xml -not -path './.git/*' -not -path '*/target/*')
+
 pom_paths=()
 artifact_ids=()
-while read -r pom_path; do
-  [ -n "${pom_path}" ] || continue
-  [ -f "${pom_path}" ] || continue
-  pom_paths+=("${pom_path}")
-  artifact_ids+=("$(project_artifact_id "${pom_path}")")
-done < <(grep -oE 'from .+pom\.xml' "${install_log}" | awk '{print $2}')
+while IFS= read -r line; do
+  case "${line}" in
+    *"Building "*" ${RELEASE_VERSION}"*"["*"/"*"]"*) ;;
+    *) continue ;;
+  esac
+  rest=${line#*Building }
+  module_name=${rest%% ${RELEASE_VERSION}*}
+  module_id=${name_to_id[${module_name}]:-}
+  if [ -z "${module_id}" ]; then
+    echo "No artifactId for reactor module: ${module_name}"
+    exit 1
+  fi
+  pom_paths+=("${name_to_pom[${module_name}]}")
+  artifact_ids+=("${module_id}")
+done < "${install_log}"
 rm -f "${install_log}"
 if [ "${#artifact_ids[@]}" -eq 0 ]; then
   echo "The install log did not list the reactor modules"
   exit 1
 fi
+echo "Reactor modules: ${#artifact_ids[@]}"
 
 release_group_id=io.github.martinhickson
 bash .github/scripts/rewrite-group-id.sh org.wildfly.core "${release_group_id}"

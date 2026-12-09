@@ -41,4 +41,16 @@ release:
     - if: $CI_PIPELINE_SOURCE == "web" && $PIPELINE_ACTION == "release"
     - if: $CI_PIPELINE_SOURCE == "api" && $PIPELINE_ACTION == "release"
   script:
+    # A release tag predates these scripts. The pipeline file comes from
+    # 28.0.1-maintenance, and the scripts are fetched from that same branch.
+    - |
+      if [ ! -f .gitlab/release.sh ]; then
+        mkdir -p .gitlab
+        curl -fsS --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+          "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/repository/files/.gitlab%2Frelease.sh/raw?ref=28.0.1-maintenance" \
+          -o .gitlab/release.sh
+        curl -fsS --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+          "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/repository/files/.gitlab%2Fwrite-settings.sh/raw?ref=28.0.1-maintenance" \
+          -o .gitlab/write-settings.sh
+      fi
     - bash .gitlab/release.sh

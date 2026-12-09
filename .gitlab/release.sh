@@ -13,38 +13,26 @@ if [ -z "${RELEASE_VERSION:-}" ]; then
 fi
 
 echo "Release version ${RELEASE_VERSION}"
-mvn -B -e versions:set -DnewVersion="${RELEASE_VERSION}" -DgenerateBackupPoms=false
-version=$(mvn -B -ntp help:evaluate -Dexpression=project.version -q -DforceStdout)
+settings=$(mktemp)
+chmod 600 "${settings}"
+trap 'rm -f "${settings}"' EXIT
+bash .gitlab/write-settings.sh "${settings}"
+
+mvn -B -e -s "${settings}" versions:set -DnewVersion="${RELEASE_VERSION}" -DgenerateBackupPoms=false
+version=$(mvn -B -ntp -s "${settings}" help:evaluate -Dexpression=project.version -q -DforceStdout)
 if [ "$version" != "${RELEASE_VERSION}" ]; then
   echo "Version mismatch. Expected ${RELEASE_VERSION}, got ${version}"
   exit 1
 fi
 
 echo "Install the release before rewriting the groupId"
-mvn -U -B -e -Dquickly install -DskipTests=true
+mvn -U -B -e -s "${settings}" -Dquickly install -DskipTests=true
 
 bash .github/scripts/rewrite-group-id.sh org.wildfly.core io.github.martinhickson
 
 repo="central::default::https://repoaws.bravurasolutions.net/artifactory/ext-release-local"
-case "$repo" in
-  *libs-release*)
-    echo "Refusing a product repository"
-    exit 1
-    ;;
-esac
 echo "deploy repository id=central url=https://repoaws.bravurasolutions.net/artifactory/ext-release-local"
 grep -m1 '<groupId>' pom.xml
-
-settings=$(mktemp)
-chmod 600 "${settings}"
-trap 'rm -f "${settings}"' EXIT
-{
-  printf '%s\n' '<settings>' '  <servers>' '    <server>' '      <id>central</id>' '      <username>'
-  printf '%s' "${JFA_USER}"
-  printf '%s\n' '</username>' '      <password><![CDATA['
-  printf '%s' "${JFA_PASS}"
-  printf '%s\n' ']]></password>' '    </server>' '  </servers>' '</settings>'
-} > "${settings}"
 
 echo "---- deploy to ${repo} ----"
 mvn -B -e -s "${settings}" -Dmaven.repo.local=./.m2 \

@@ -31,7 +31,8 @@ build:
     - if: $CI_PIPELINE_SOURCE == "web" && $PIPELINE_ACTION == "build"
     - if: $CI_PIPELINE_SOURCE == "api" && $PIPELINE_ACTION == "build"
   script:
-    - mvn -U -B -e -Dquickly install -DskipTests=true
+    - bash .gitlab/write-settings.sh /tmp/mvn-settings.xml
+    - mvn -U -B -e -s /tmp/mvn-settings.xml -Dquickly install -DskipTests=true
 
 release:
   extends: .maven

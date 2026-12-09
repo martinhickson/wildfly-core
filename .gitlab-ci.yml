@@ -1,0 +1,43 @@
+stages:
+  - build
+  - deploy
+
+# Run pipeline is the dispatch. A push does not build or release.
+variables:
+  PIPELINE_ACTION:
+    value: "build"
+    options:
+      - "build"
+      - "release"
+    description: "Build only, or release to Artifactory."
+  RELEASE_VERSION:
+    value: "28.0.1.11-bravura-11"
+    description: "Release version, for example 28.0.1.11-bravura-11."
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "api"
+
+.maven:
+  image: maven:3.8.5-jdk-11-slim
+  variables:
+    KUBERNETES_MEMORY_LIMIT: 10Gi
+
+build:
+  extends: .maven
+  stage: build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" && $PIPELINE_ACTION == "build"
+    - if: $CI_PIPELINE_SOURCE == "api" && $PIPELINE_ACTION == "build"
+  script:
+    - mvn -U -B -e -Dquickly install -DskipTests=true
+
+release:
+  extends: .maven
+  stage: deploy
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" && $PIPELINE_ACTION == "release"
+    - if: $CI_PIPELINE_SOURCE == "api" && $PIPELINE_ACTION == "release"
+  script:
+    - bash .gitlab/release.sh

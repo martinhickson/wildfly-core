@@ -18,10 +18,21 @@ chmod 600 "${settings}"
 trap 'rm -f "${settings}"' EXIT
 bash .gitlab/write-settings.sh "${settings}"
 
-mvn -B -e -s "${settings}" versions:set -DnewVersion="${RELEASE_VERSION}" -DgenerateBackupPoms=false
-version=$(mvn -B -ntp -s "${settings}" help:evaluate -Dexpression=project.version -q -DforceStdout)
+# The release tag already contains this version. Do not rewrite it.
+version=$(awk '
+  /<parent>/ { parent = 1 }
+  /<\/parent>/ { parent = 0 }
+  parent == 0 && /<version>/ {
+    line = $0
+    sub(/.*<version>/, "", line)
+    sub(/<\/version>.*/, "", line)
+    gsub(/[ \t]/, "", line)
+    print line
+    exit
+  }
+' pom.xml)
 if [ "$version" != "${RELEASE_VERSION}" ]; then
-  echo "Version mismatch. Expected ${RELEASE_VERSION}, got ${version}"
+  echo "Version mismatch. The tag has ${version}, and RELEASE_VERSION is ${RELEASE_VERSION}"
   exit 1
 fi
 

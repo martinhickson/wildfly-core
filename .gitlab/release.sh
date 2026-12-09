@@ -26,16 +26,116 @@ if [ "$version" != "${RELEASE_VERSION}" ]; then
 fi
 
 echo "Install the release before rewriting the groupId"
-mvn -U -B -e -s "${settings}" -Dquickly install -DskipTests=true
+install_log=$(mktemp)
+mvn -U -B -e -s "${settings}" -Dquickly install -DskipTests=true | tee "${install_log}"
 
-bash .github/scripts/rewrite-group-id.sh org.wildfly.core io.github.martinhickson
+project_artifact_id() {
+  awk '
+    /<parent>/ { parent = 1 }
+    /<\/parent>/ { parent = 0 }
+    parent == 0 && /<artifactId>/ {
+      line = $0
+      sub(/.*<artifactId>/, "", line)
+      sub(/<\/artifactId>.*/, "", line)
+      gsub(/[ \t]/, "", line)
+      print line
+      exit
+    }
+  ' "$1"
+}
+
+pom_paths=()
+artifact_ids=()
+while read -r pom_path; do
+  [ -n "${pom_path}" ] || continue
+  [ -f "${pom_path}" ] || continue
+  pom_paths+=("${pom_path}")
+  artifact_ids+=("$(project_artifact_id "${pom_path}")")
+done < <(grep -oE 'from .+pom\.xml' "${install_log}" | awk '{print $2}')
+rm -f "${install_log}"
+if [ "${#artifact_ids[@]}" -eq 0 ]; then
+  echo "The install log did not list the reactor modules"
+  exit 1
+fi
+
+release_group_id=io.github.martinhickson
+bash .github/scripts/rewrite-group-id.sh org.wildfly.core "${release_group_id}"
+find . -type f \( -name '*.xml' -o -name '*.yaml' -o -name '*.yml' -o -name '*.properties' \) \
+  -not -path './.git/*' -not -path './.github/*' -print0 |
+  while IFS= read -r -d '' file; do
+    if grep -q 'org\.wildfly\.core:' "$file"; then
+      sed -i "s|org\\.wildfly\\.core:|${release_group_id}:|g" "$file"
+    fi
+    if grep -q 'org\.wildfly\.core\.wildfly-.*\.shaded' "$file"; then
+      sed -i \
+        -e "s|org\\.wildfly\\.core\\.wildfly-cli\\.shaded|${release_group_id}.wildfly-cli.shaded|g" \
+        -e "s|org\\.wildfly\\.core\\.wildfly-elytron-tool-wrapper\\.shaded|${release_group_id}.wildfly-elytron-tool-wrapper.shaded|g" \
+        "$file"
+    fi
+  done
+find . -type d \( \
+    -path '*/target/module-templates' -o \
+    -path '*/galleon-feature-pack/target/resources' -o \
+    -path '*/target/resources/packages/org.wildfly.core.wildfly-cli.shaded' -o \
+    -path '*/target/resources/packages/org.wildfly.core.wildfly-elytron-tool-wrapper.shaded' \
+  \) -print0 | xargs -0 -r rm -rf
 
 repo="central::default::https://repoaws.bravurasolutions.net/artifactory/ext-release-local"
 echo "deploy repository id=central url=https://repoaws.bravurasolutions.net/artifactory/ext-release-local"
 grep -m1 '<groupId>' pom.xml
 
-echo "---- deploy to ${repo} ----"
-mvn -B -e -s "${settings}" -Dmaven.repo.local=./.m2 \
-  deploy -DskipTests=true -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true \
-  -DaltDeploymentRepository="${repo}" \
-  -DretryFailedDeploymentCount=10
+exclude='!testsuite/unstable-api-annotation/feature-pack/feature-pack,!testsuite/unstable-api-annotation/tests'
+resume=()
+while true; do
+  log=$(mktemp)
+  echo "---- deploy ${resume[*]:-reactor} to ${repo} ----"
+  set +e
+  mvn -B -e -s "${settings}" -Dmaven.repo.local=./.m2 \
+    deploy -DskipTests=true -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true \
+    -pl "${exclude}" \
+    "${resume[@]}" \
+    -DaltDeploymentRepository="${repo}" \
+    -DretryFailedDeploymentCount=10 | tee "${log}"
+  status=${PIPESTATUS[0]}
+  set -e
+  if [ "${status}" -eq 0 ]; then
+    rm -f "${log}"
+    break
+  fi
+  if ! grep -q 'HTTP Status: 409' "${log}"; then
+    rm -f "${log}"
+    exit "${status}"
+  fi
+  failed=$(sed -n 's/.* on project \([^ :]*\):.*/\1/p' "${log}" | head -1)
+  rm -f "${log}"
+  if [ -z "${failed}" ]; then
+    echo "Deploy failed with 409 and the module name was not in the log"
+    exit "${status}"
+  fi
+  echo "Already published: ${failed}"
+  next=""
+  found=0
+  for i in "${!artifact_ids[@]}"; do
+    if [ "${found}" -eq 1 ]; then
+      case "${pom_paths[$i]}" in
+        testsuite/unstable-api-annotation/feature-pack/feature-pack/pom.xml|testsuite/unstable-api-annotation/tests/pom.xml)
+          continue
+          ;;
+      esac
+      next="${artifact_ids[$i]}"
+      break
+    fi
+    if [ "${artifact_ids[$i]}" = "${failed}" ]; then
+      found=1
+    fi
+  done
+  if [ -z "${next}" ]; then
+    echo "No further modules after ${failed}"
+    break
+  fi
+  if [ "${resume[*]:-}" = "-rf :${next}" ]; then
+    echo "Deploy did not advance past ${failed}"
+    exit 1
+  fi
+  resume=(-rf ":${next}")
+done

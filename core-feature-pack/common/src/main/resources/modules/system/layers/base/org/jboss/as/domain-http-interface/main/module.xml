@@ -15,7 +15,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-domain-http-interface}"/>
+        <artifact name="${io.github.martinhickson:wildfly-domain-http-interface}"/>
     </resources>
 
     <dependencies>

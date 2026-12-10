@@ -11,7 +11,7 @@
     </properties>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-core-management-subsystem}" />
+        <artifact name="${io.github.martinhickson:wildfly-core-management-subsystem}" />
     </resources>
 
     <dependencies>

@@ -14,7 +14,7 @@
     <main-class name="org.jboss.as.cli.CommandLineMain"/>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-cli}"/>
+        <artifact name="${io.github.martinhickson:wildfly-cli}"/>
     </resources>
 
     <exports>

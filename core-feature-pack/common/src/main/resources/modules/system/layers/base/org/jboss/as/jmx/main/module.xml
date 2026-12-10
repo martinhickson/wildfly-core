@@ -15,7 +15,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-jmx}"/>
+        <artifact name="${io.github.martinhickson:wildfly-jmx}"/>
     </resources>
 
     <dependencies>

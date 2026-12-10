@@ -11,7 +11,7 @@
     </properties>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-jar-runtime}"/>
+        <artifact name="${io.github.martinhickson:wildfly-jar-runtime}"/>
     </resources>
 
     <exports>

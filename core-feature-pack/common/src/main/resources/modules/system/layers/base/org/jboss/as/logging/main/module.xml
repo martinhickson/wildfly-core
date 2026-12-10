@@ -16,7 +16,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-logging}"/>
+        <artifact name="${io.github.martinhickson:wildfly-logging}"/>
     </resources>
 
     <dependencies>

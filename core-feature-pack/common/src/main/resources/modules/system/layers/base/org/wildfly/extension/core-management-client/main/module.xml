@@ -7,7 +7,7 @@
 
 <module xmlns="urn:jboss:module:1.9" name="org.wildfly.extension.core-management-client">
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-core-management-client}" />
+        <artifact name="${io.github.martinhickson:wildfly-core-management-client}" />
     </resources>
     <dependencies>
     </dependencies>

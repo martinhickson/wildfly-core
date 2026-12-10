@@ -15,7 +15,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-deployment-scanner}"/>
+        <artifact name="${io.github.martinhickson:wildfly-deployment-scanner}"/>
     </resources>
 
     <dependencies>

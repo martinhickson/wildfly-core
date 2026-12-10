@@ -2,7 +2,7 @@
 
 <package-spec xmlns="urn:jboss:galleon:package:2.0" name="tools">
     <dependencies>
-        <package name="org.wildfly.core.wildfly-cli.shaded"/>
-        <package name="org.wildfly.core.wildfly-elytron-tool-wrapper.shaded"/>
+        <package name="io.github.martinhickson.wildfly-cli.shaded"/>
+        <package name="io.github.martinhickson.wildfly-elytron-tool-wrapper.shaded"/>
     </dependencies>
 </package-spec>

@@ -9,8 +9,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
         <artifactId>wildfly-core-testsuite</artifactId>
-        <groupId>org.wildfly.core</groupId>
-        <version>28.0.1.Final</version>
+        <groupId>io.github.martinhickson</groupId>
+        <version>28.0.1.11-bravura-11</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -105,7 +105,7 @@
                             </galleon-options>
                             <feature-packs>
                                 <feature-pack>
-                                    <groupId>org.wildfly.core</groupId>
+                                    <groupId>io.github.martinhickson</groupId>
                                     <artifactId>wildfly-core-galleon-pack</artifactId>
                                     <version>${project.version}</version>
                                     <excluded-packages>

@@ -12,7 +12,7 @@
 
     <resources>
         <resource-root path="dir"/>
-        <artifact name="${org.wildfly.core:wildfly-controller}"/>
+        <artifact name="${io.github.martinhickson:wildfly-controller}"/>
     </resources>
 
     <dependencies>

@@ -10,7 +10,7 @@
     </properties>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-core-testsuite-unstable-api-annotation-feature-pack-subsystem}"/>
+        <artifact name="${io.github.martinhickson:wildfly-core-testsuite-unstable-api-annotation-feature-pack-subsystem}"/>
     </resources>
 
     <dependencies>

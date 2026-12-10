@@ -101,20 +101,8 @@ jobs:
           # Checkout source branch first
           git checkout $SOURCE_BRANCH
           git pull origin $SOURCE_BRANCH
-          
-          # Check if release branch exists locally
-          if git show-ref --verify --quiet refs/heads/$RELEASE_BRANCH; then
-            echo "Release branch $RELEASE_BRANCH already exists locally, checking out..."
-            git checkout $RELEASE_BRANCH
-            git pull origin $RELEASE_BRANCH || true
-          # Check if release branch exists remotely
-          elif git show-ref --verify --quiet refs/remotes/origin/$RELEASE_BRANCH; then
-            echo "Release branch $RELEASE_BRANCH exists remotely, checking out..."
-            git checkout -b $RELEASE_BRANCH origin/$RELEASE_BRANCH
-          else
-            echo "Creating new release branch $RELEASE_BRANCH from source branch $SOURCE_BRANCH..."
-            git checkout -b $RELEASE_BRANCH
-          fi
+          echo "Starting ${RELEASE_BRANCH} from ${SOURCE_BRANCH}"
+          git checkout -B "$RELEASE_BRANCH"
 
       - name: Set Maven version
         run: |
@@ -165,6 +153,47 @@ jobs:
           EOF
           mvn -U -B -ntp -Dquickly install -DskipTests=true
 
+      - name: Rewrite published POMs
+        env:
+          RELEASE_GROUP_ID: ${{ github.event.inputs.release_group_id }}
+        run: |
+          set -euo pipefail
+          sed -i 's/\r$//' .github/scripts/*.sh
+          chmod +x .github/scripts/*.sh
+          .github/scripts/rewrite-core-coordinates.sh "${RELEASE_GROUP_ID}"
+          .github/scripts/rewrite-published-metadata.sh "${{ github.event.inputs.version }}"
+          if [ "${RELEASE_GROUP_ID}" != "org.wildfly.core" ]; then
+            if ! grep -q "<groupId>${RELEASE_GROUP_ID}</groupId>" pom.xml; then
+              echo "Published groupId was not rewritten"
+              exit 1
+            fi
+          fi
+
+      - name: Commit version changes
+        run: |
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 1
+          fi
+          git commit -m "Release version ${{ github.event.inputs.version }}" \
+            -m "Keep the published groupId and fork identity in this commit."
+
+      - name: Push release branch
+        run: |
+          BRANCH="${{ github.event.inputs.release_branch }}"
+          if git show-ref --verify --quiet "refs/remotes/origin/${BRANCH}"; then
+            git push --force-with-lease="refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}" origin "HEAD:${BRANCH}"
+          else
+            git push origin "HEAD:${BRANCH}"
+          fi
+
+      - name: Create and push tag
+        run: |
+          TAG="${{ github.event.inputs.version }}"
+          git tag -f -a "$TAG" -m "Release $TAG" HEAD
+          git push --force origin "refs/tags/${TAG}"
+
       - name: Publish to Maven Central
         if: github.event.inputs.deploy_to_maven_central == 'true'
         env:
@@ -183,38 +212,6 @@ jobs:
             echo "::error::Maven Central publishing is not configured. Set MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD, and MAVEN_CENTRAL_GPG_PRIVATE_KEY on this repository."
             exit 1
           fi
-          rm -rf /tmp/pom-backup
-          find . -name pom.xml -not -path './.git/*' -not -path '*/target/*' -print0 |
-            while IFS= read -r -d '' pom; do
-              mkdir -p "/tmp/pom-backup/$(dirname "$pom")"
-              cp "$pom" "/tmp/pom-backup/$pom"
-            done
-          sed -i 's/\r$//' .github/scripts/rewrite-group-id.sh
-          chmod +x .github/scripts/rewrite-group-id.sh
-          .github/scripts/rewrite-group-id.sh org.wildfly.core "${CENTRAL_GROUP_ID}"
-          find . -name pom.xml -not -path './.git/*' -not -path '*/target/*' -print0 |
-            while IFS= read -r -d '' pom; do
-              sed -i \
-                -e 's|git@github.com:wildfly/wildfly-core.git|https://github.com/martinhickson/wildfly-core.git|g' \
-                -e 's|https://github.com/wildfly/wildfly-core|https://github.com/martinhickson/wildfly-core|g' \
-                "$pom"
-            done
-          # Module templates and feature-pack tasks name reactor artifacts as
-          # org.wildfly.core:artifact. After the POM rewrite those dependencies
-          # are the Central groupId, so the templates have to match for this deploy.
-          find . -type f \( -name '*.xml' -o -name '*.yaml' -o -name '*.yml' -o -name '*.properties' \) \
-            -not -path './.git/*' -not -path './.github/*' -print0 |
-            while IFS= read -r -d '' file; do
-              if grep -q 'org\.wildfly\.core:' "$file"; then
-                sed -i "s|org\\.wildfly\\.core:|${CENTRAL_GROUP_ID}:|g" "$file"
-              fi
-              if grep -q 'org\.wildfly\.core\.wildfly-.*\.shaded' "$file"; then
-                sed -i \
-                  -e "s|org\\.wildfly\\.core\\.wildfly-cli\\.shaded|${CENTRAL_GROUP_ID}.wildfly-cli.shaded|g" \
-                  -e "s|org\\.wildfly\\.core\\.wildfly-elytron-tool-wrapper\\.shaded|${CENTRAL_GROUP_ID}.wildfly-elytron-tool-wrapper.shaded|g" \
-                  "$file"
-              fi
-            done
           # The feature-pack work dirs and the first build's shaded packages use the
           # original groupId. Drop them so this deploy copies the rewritten sources.
           find . -type d \( \
@@ -271,90 +268,6 @@ jobs:
             -pl "${PROJECT_LIST}" \
             -Dmaven.javadoc.failOnError=false \
             -Dgpg.passphrase="${MAVEN_CENTRAL_GPG_PASSPHRASE}"
-          find /tmp/pom-backup -name pom.xml -print0 |
-            while IFS= read -r -d '' src; do
-              rel="${src#/tmp/pom-backup/}"
-              cp "$src" "$rel"
-            done
-          git diff --name-only | grep -v -e '/pom\.xml$' -e '^pom\.xml$' > /tmp/central-rewritten-files || true
-          if [ -s /tmp/central-rewritten-files ]; then
-            git checkout --pathspec-from-file=/tmp/central-rewritten-files
-          fi
-          # The jakarta.json fork keeps this groupId on purpose. A restored reactor
-          # groupId is still a failure: its artifactId is not jakarta.json.
-          if [ "${CENTRAL_GROUP_ID}" != "org.wildfly.core" ]; then
-            leftover=0
-            while IFS= read -r hit; do
-              file=${hit%%:*}
-              rest=${hit#*:}
-              line=${rest%%:*}
-              text=$(sed -n "${line}p" "$file")
-              case "$text" in
-                *jakarta.json*|*jsonp-api*) continue ;;
-              esac
-              case "$text" in
-                *"<groupId>${CENTRAL_GROUP_ID}</groupId>"*)
-                  next=$(sed -n "$((line + 1))p" "$file")
-                  case "$next" in
-                    *"<artifactId>jakarta.json</artifactId>"*) continue ;;
-                  esac
-                  ;;
-              esac
-              echo "$hit"
-              leftover=1
-            done < <(grep -R --include='*.xml' --include='*.yaml' --include='*.yml' --include='*.properties' \
-                --exclude-dir=target --exclude-dir=.git --exclude-dir=.github -n "${CENTRAL_GROUP_ID}" . || true)
-            if [ "$leftover" -eq 1 ]; then
-              echo "::error::Maven Central groupId was left in a source file after restore"
-              exit 1
-            fi
-          fi
-
-      - name: Commit version changes
-        run: |
-          git add -A
-          if git diff --staged --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "Set version to ${{ github.event.inputs.version }}"
-          fi
-
-      - name: Push release branch
-        run: |
-          BRANCH="${{ github.event.inputs.release_branch }}"
-          # Try to push, use --set-upstream if branch doesn't exist remotely
-          if git show-ref --verify --quiet refs/remotes/origin/$BRANCH; then
-            echo "Pushing to existing remote branch $BRANCH..."
-            git push origin "$BRANCH" || {
-              echo "Push failed. Branch may have diverged. Exiting."
-              exit 1
-            }
-          else
-            echo "Pushing new branch $BRANCH..."
-            git push -u origin "$BRANCH"
-          fi
-
-      - name: Create and push tag
-        run: |
-          TAG="${{ github.event.inputs.version }}"
-          # Check if tag exists locally
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag $TAG already exists locally"
-            # Check if it exists remotely
-            if git ls-remote --tags origin "$TAG" | grep -q "$TAG"; then
-              echo "Tag $TAG already exists remotely, skipping tag creation"
-            else
-              echo "Tag exists locally but not remotely, pushing..."
-              git push origin "$TAG"
-            fi
-          # Check if tag exists remotely
-          elif git ls-remote --tags origin "$TAG" | grep -q "$TAG"; then
-            echo "Tag $TAG already exists remotely, skipping tag creation"
-          else
-            echo "Creating tag $TAG"
-            git tag -a "$TAG" -m "Release $TAG"
-            git push origin "$TAG"
-          fi
 
       - name: Deploy artifacts to GitHub Maven Packages (Optional)
         if: ${{ github.event.inputs.upload_to_github_packages == 'true' }}
@@ -394,101 +307,15 @@ jobs:
             </activeProfiles>
           </settings>
           EOF
-          # Deploy under the chosen groupId the same way the Maven Central step does:
-          # back up the poms, rewrite the reactor coordinates and the module templates,
-          # then deploy and restore. deployAtEnd is dropped in the rewritten run so the
-          # galleon feature pack is in the local repository before the build module
-          # provisions it.
-          DEPLOY_AT_END="-DdeployAtEnd=true"
-          if [ "${RELEASE_GROUP_ID}" != "org.wildfly.core" ]; then
-            rm -rf /tmp/ghp-pom-backup
-            find . -name pom.xml -not -path './.git/*' -not -path '*/target/*' -print0 |
-              while IFS= read -r -d '' pom; do
-                mkdir -p "/tmp/ghp-pom-backup/$(dirname "$pom")"
-                cp "$pom" "/tmp/ghp-pom-backup/$pom"
-              done
-            sed -i 's/\r$//' .github/scripts/rewrite-group-id.sh
-            chmod +x .github/scripts/rewrite-group-id.sh
-            .github/scripts/rewrite-group-id.sh org.wildfly.core "${RELEASE_GROUP_ID}"
-            find . -type f \( -name '*.xml' -o -name '*.yaml' -o -name '*.yml' -o -name '*.properties' \) \
-              -not -path './.git/*' -not -path './.github/*' -print0 |
-              while IFS= read -r -d '' file; do
-                if grep -q 'org\.wildfly\.core:' "$file"; then
-                  sed -i "s|org\\.wildfly\\.core:|${RELEASE_GROUP_ID}:|g" "$file"
-                fi
-                if grep -q 'org\.wildfly\.core\.wildfly-.*\.shaded' "$file"; then
-                  sed -i \
-                    -e "s|org\\.wildfly\\.core\\.wildfly-cli\\.shaded|${RELEASE_GROUP_ID}.wildfly-cli.shaded|g" \
-                    -e "s|org\\.wildfly\\.core\\.wildfly-elytron-tool-wrapper\\.shaded|${RELEASE_GROUP_ID}.wildfly-elytron-tool-wrapper.shaded|g" \
-                    "$file"
-                fi
-              done
-            # The feature-pack work dirs and the first build's shaded packages use the
-            # original groupId. Drop them so this deploy copies the rewritten sources.
-            find . -type d \( \
-                -path '*/target/module-templates' -o \
-                -path '*/galleon-feature-pack/target/resources' -o \
-                -path '*/target/resources/packages/org.wildfly.core.wildfly-cli.shaded' -o \
-                -path '*/target/resources/packages/org.wildfly.core.wildfly-elytron-tool-wrapper.shaded' \
-              \) -print0 | xargs -0 -r rm -rf
-            DEPLOY_AT_END=""
-          fi
-          rc=0
-          # -DnoCompile mirrors the Maven Central step: the Build with Maven step already
-          # compiled and installed every module, so this deploy only re-tags the artifacts
-          # under the chosen groupId. Recompiling here would also fail: the rewritten
-          # reactor coordinates no longer shadow the ancient org.wildfly.core:* transitives
-          # of wildfly-legacy-versions that the reactor normally replaces by GA match.
-          # The install step already provisioned the server. Provisioning again after the
-          # groupId rewrite fails while resolving org.wildfly.core:wildfly-cli.
-          # galleon.skip covers galleon-maven-plugin; wildfly.provision.skip covers
-          # wildfly-maven-plugin. The unstable-api feature pack is built by
-          # wildfly-galleon-maven-plugin, which has no skip. Product modules
-          # such as the installation manager depend on testsuite-shared, so
-          # that jar stays in the deploy.
+          # The rewrite step already committed the published coordinates.
+          find . -type d \( \
+              -path '*/target/module-templates' -o \
+              -path '*/galleon-feature-pack/target/resources' -o \
+              -path '*/target/resources/packages/org.wildfly.core.wildfly-cli.shaded' -o \
+              -path '*/target/resources/packages/org.wildfly.core.wildfly-elytron-tool-wrapper.shaded' \
+            \) -print0 | xargs -0 -r rm -rf
           TESTSUITE_EXCLUDE='!testsuite/unstable-api-annotation/feature-pack/feature-pack,!testsuite/unstable-api-annotation/tests'
-          mvn -B -ntp deploy -DskipTests=true -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true ${DEPLOY_AT_END} \
+          mvn -B -ntp deploy -DskipTests=true -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true \
               -pl "${TESTSUITE_EXCLUDE}" \
-              -DaltDeploymentRepository=github::https://maven.pkg.github.com/${{ github.repository }} || rc=$?
-          if [ -d /tmp/ghp-pom-backup ]; then
-            find /tmp/ghp-pom-backup -name pom.xml -print0 |
-              while IFS= read -r -d '' src; do
-                rel="${src#/tmp/ghp-pom-backup/}"
-                cp "$src" "$rel"
-              done
-          fi
-          git diff --name-only | grep -v -e '/pom\.xml$' -e '^pom\.xml$' > /tmp/ghp-rewritten-files || true
-          if [ -s /tmp/ghp-rewritten-files ]; then
-            git checkout --pathspec-from-file=/tmp/ghp-rewritten-files
-          fi
-          # The jakarta.json fork keeps this groupId on purpose. A restored reactor
-          # groupId is still a failure: its artifactId is not jakarta.json.
-          if [ "${RELEASE_GROUP_ID}" != "org.wildfly.core" ]; then
-            leftover=0
-            while IFS= read -r hit; do
-              file=${hit%%:*}
-              rest=${hit#*:}
-              line=${rest%%:*}
-              text=$(sed -n "${line}p" "$file")
-              case "$text" in
-                *jakarta.json*|*jsonp-api*) continue ;;
-              esac
-              case "$text" in
-                *"<groupId>${RELEASE_GROUP_ID}</groupId>"*)
-                  next=$(sed -n "$((line + 1))p" "$file")
-                  case "$next" in
-                    *"<artifactId>jakarta.json</artifactId>"*) continue ;;
-                  esac
-                  ;;
-              esac
-              echo "$hit"
-              leftover=1
-            done < <(grep -R --include='*.xml' --include='*.yaml' --include='*.yml' --include='*.properties' \
-                --exclude-dir=target --exclude-dir=.git --exclude-dir=.github -n "${RELEASE_GROUP_ID}" . || true)
-            if [ "$leftover" -eq 1 ]; then
-              echo "::error::Release groupId was left in a source file after restore"
-              exit 1
-            fi
-          fi
-          exit $rc
+              -DaltDeploymentRepository=github::https://maven.pkg.github.com/${{ github.repository }}
 

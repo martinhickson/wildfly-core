@@ -80,20 +80,8 @@ fi
 echo "Reactor modules: ${#artifact_ids[@]}"
 
 release_group_id=io.github.martinhickson
-bash .github/scripts/rewrite-group-id.sh org.wildfly.core "${release_group_id}"
-find . -type f \( -name '*.xml' -o -name '*.yaml' -o -name '*.yml' -o -name '*.properties' \) \
-  -not -path './.git/*' -not -path './.github/*' -print0 |
-  while IFS= read -r -d '' file; do
-    if grep -q 'org\.wildfly\.core:' "$file"; then
-      sed -i "s|org\\.wildfly\\.core:|${release_group_id}:|g" "$file"
-    fi
-    if grep -q 'org\.wildfly\.core\.wildfly-.*\.shaded' "$file"; then
-      sed -i \
-        -e "s|org\\.wildfly\\.core\\.wildfly-cli\\.shaded|${release_group_id}.wildfly-cli.shaded|g" \
-        -e "s|org\\.wildfly\\.core\\.wildfly-elytron-tool-wrapper\\.shaded|${release_group_id}.wildfly-elytron-tool-wrapper.shaded|g" \
-        "$file"
-    fi
-  done
+bash .github/scripts/rewrite-core-coordinates.sh "${release_group_id}"
+bash .github/scripts/rewrite-published-metadata.sh "${RELEASE_VERSION}"
 find . -type d \( \
     -path '*/target/module-templates' -o \
     -path '*/galleon-feature-pack/target/resources' -o \

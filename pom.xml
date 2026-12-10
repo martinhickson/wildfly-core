@@ -2500,8 +2500,8 @@
         </profile>
 
         <!--
-          The release workflow rewrites the groupId, then: mvn deploy -Pcentral-release
-          The rewritten groupId is restored before the version commit.
+          The release workflow rewrites the groupId and the fork identity, commits
+          that tree, and tags the commit. Deploy uses: mvn deploy -Pcentral-release
         -->
         <profile>
             <id>central-release</id>

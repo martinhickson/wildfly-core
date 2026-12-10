@@ -603,6 +603,15 @@ public class YamlConfigurationExtension implements ConfigurationExtension {
             this.yamlConstructors.put(ADD, new ConstructListAddOperation());
         }
 
+        /**
+         * Reject global tags such as {@code !!javax.script.ScriptEngineManager}. WildFly YAML configuration
+         * only needs maps, lists, scalars, and the local tags registered above.
+         */
+        @Override
+        protected Class<?> getClassForName(String name) throws ClassNotFoundException {
+            throw new YAMLException("Global tags are not permitted in WildFly YAML configuration: " + name);
+        }
+
         @Override
         protected void flattenMapping(MappingNode node) {
             // perform merging only on nodes containing merge node(s)

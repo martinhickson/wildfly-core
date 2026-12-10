@@ -3713,4 +3713,28 @@ public interface ControllerLogger extends BasicLogger {
      */
     @Message(id = Message.NONE, value = "The yaml configuration files for customizing the configuration. Paths can be absolute, relative to the current execution directory or relative to the standalone configuration directory.")
     String argYaml();
+
+    @Message(id = 495, value = "URL scheme '%s' is not permitted for deployment content sources. Allowed schemes: %s. " +
+            "To override, set system property jboss.deployment.source.allow to a regex matching permitted URLs.")
+    OperationFailedException deploymentSourceSchemeNotAllowed(String scheme, String allowedSchemes);
+
+    @Message(id = 496, value = "Path '%s' is within a protected server directory and cannot be used as a deployment " +
+            "content source. To override, set system property jboss.deployment.source.allow to a regex matching permitted URLs.")
+    OperationFailedException deploymentSourcePathBlocked(String path);
+
+    @Message(id = 497, value = "URL '%s' targets a link-local or an address which is not permitted for " +
+            "deployment content sources. To allow link-local addresses, set system property " +
+            "jboss.deployment.source.allow.link-local.address to true.")
+    OperationFailedException deploymentSourceSsrfRejected(String url);
+
+    @Message(id = 498, value = "URL '%s' does not match the configured deployment source allow pattern. " +
+            "Check the value of system property jboss.deployment.source.allow.")
+    OperationFailedException deploymentSourceUrlNotMatchingAllowPattern(String url);
+
+    @LogMessage(level = WARN)
+    @Message(id = 499, value = "Invalid regex in system property jboss.deployment.source.allow: %s")
+    void invalidDeploymentSourceRegExpr(String message);
+
+    @Message(id = 500, value = "Path '%s' cannot be resolved.")
+    OperationFailedException cannotResolvePath(String path, @Cause Throwable cause);
 }

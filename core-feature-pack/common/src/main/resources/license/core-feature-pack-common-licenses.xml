@@ -5,6 +5,11 @@
   -->
 
 <licenseSummary>
+  <knownLicenses>
+    <license name="BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License" url="https://www.opensource.org/licenses/BSD-3-Clause">
+      <alias>new bsd license</alias>
+    </license>
+  </knownLicenses>
   <dependencies>
     <dependency>
       <groupId>org.fusesource.jansi</groupId>

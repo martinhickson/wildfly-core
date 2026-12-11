@@ -6,12 +6,12 @@ on:
       version:
         description: 'Release version (e.g., 28.0.2-bravura-2)'
         required: true
-        default: '28.0.2-bravura-2'
+        default: '28.0.1.12-bravura-12'
         type: string
       release_branch:
         description: 'Release branch name'
         required: true
-        default: 'release/28.0.2-bravura-2'
+        default: 'release/28.0.1.12-bravura-12'
         type: string
       source_branch:
         description: 'Source branch to create release from'
@@ -243,9 +243,11 @@ jobs:
               # Imported reactor POMs such as wildfly-core-testbom are not Maven -am
               # dependencies, so install the rewritten reactor before deploying.
               # PROJECT_LIST is the compile/runtime closure of cli, controller, and
-              # server, plus each parent POM and the imported test BOM. Central has
-              # to resolve those from the same bundle.
-              PROJECT_LIST='.,cli,controller,controller-client,core-management,core-management/core-management-client,core-security,deployment-repository,domain-http,domain-http/interface,domain-management,embedded,io,io/spi,network,platform-mbean,process-controller,protocol,remoting,remoting/subsystem,server,service,testbom,version'
+              # server, plus each parent POM and the imported test BOM. WildFly's
+              # published jars also depend on subsystem, threads, request-controller,
+              # jmx, event-logger, and io/subsystem. io is the IO BOM; the jar is
+              # io/subsystem. Central has to resolve those from the same bundle.
+              PROJECT_LIST='.,cli,controller,controller-client,core-management,core-management/core-management-client,core-security,deployment-repository,domain-http,domain-http/interface,domain-management,embedded,event-logger,io,io/spi,io/subsystem,jmx,network,platform-mbean,process-controller,protocol,remoting,remoting/subsystem,request-controller,server,service,subsystem,testbom,threads,version'
               INSTALL_LIST="${REACTOR_INSTALL}"
               echo "Maven Central package set: Limited (compile/runtime closure of wildfly-cli, wildfly-controller, and wildfly-server)"
               ;;

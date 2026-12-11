@@ -10,9 +10,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.wildfly.core</groupId>
+        <groupId>io.github.martinhickson</groupId>
         <artifactId>wildfly-core-parent</artifactId>
-        <version>28.0.1.Final</version>
+        <version>28.0.1.14-bravura-14</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
 
@@ -40,7 +40,7 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-testbom</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
@@ -81,23 +81,23 @@
             <scope>compile</scope>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-elytron-integration</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-server</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-controller</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-controller-client</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-host-controller</artifactId>
         </dependency>
         <dependency>
@@ -109,7 +109,7 @@
             <artifactId>jandex</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-cli</artifactId>
         </dependency>
         <dependency>
@@ -133,11 +133,11 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-network</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-request-controller</artifactId>
         </dependency>
         <dependency>
@@ -157,7 +157,7 @@
             <artifactId>wildfly-elytron-security-manager</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-subsystem-test-framework</artifactId>
             <exclusions>
                 <exclusion>
@@ -167,7 +167,7 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-core-management-client</artifactId>
         </dependency>
         <dependency>
@@ -176,11 +176,11 @@
             <scope>compile</scope>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-core-test-runner</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-deployment-scanner</artifactId>
             <scope>provided</scope>
         </dependency>

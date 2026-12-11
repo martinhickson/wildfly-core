@@ -16,7 +16,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-domain-management}"/>
+        <artifact name="${io.github.martinhickson:wildfly-domain-management}"/>
     </resources>
 
     <dependencies>

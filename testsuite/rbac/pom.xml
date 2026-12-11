@@ -18,9 +18,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.wildfly.core</groupId>
+        <groupId>io.github.martinhickson</groupId>
         <artifactId>wildfly-core-testsuite</artifactId>
-        <version>28.0.1.Final</version>
+        <version>28.0.1.14-bravura-14</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -46,11 +46,11 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-core-test-runner</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-core-testsuite-shared</artifactId>
         </dependency>
         <dependency>
@@ -59,7 +59,7 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-jmx</artifactId>
         </dependency>
     </dependencies>
@@ -90,7 +90,7 @@
                             </galleon-options>
                             <feature-packs>
                                 <feature-pack>
-                                    <groupId>org.wildfly.core</groupId>
+                                    <groupId>io.github.martinhickson</groupId>
                                     <artifactId>wildfly-core-galleon-pack</artifactId>
                                     <version>${project.version}</version>
                                     <inherit-configs>false</inherit-configs>
@@ -320,7 +320,7 @@
                                     </galleon-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>                                            
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -403,7 +403,7 @@
                                     </galleon-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>                                            
                                             <version>${project.version}</version>
                                             <!-- Specifically include patching -->

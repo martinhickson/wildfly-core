@@ -6,4 +6,4 @@ repositories:
   - id: "jboss-public"
     url: "https://repository.jboss.org/nexus/content/groups/public/"
 manifest:
-  maven: "org.wildfly.core:wildfly-core-manifest:${project.version}"
+  maven: "io.github.martinhickson:wildfly-core-manifest:${project.version}"

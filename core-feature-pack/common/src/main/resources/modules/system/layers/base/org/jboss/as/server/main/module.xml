@@ -14,7 +14,7 @@
     <main-class name="org.jboss.as.server.DomainServerMain"/>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-server}"/>
+        <artifact name="${io.github.martinhickson:wildfly-server}"/>
     </resources>
 
     <dependencies>

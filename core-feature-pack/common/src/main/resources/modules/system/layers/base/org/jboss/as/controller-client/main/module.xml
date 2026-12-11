@@ -12,7 +12,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-controller-client}"/>
+        <artifact name="${io.github.martinhickson:wildfly-controller-client}"/>
     </resources>
 
     <dependencies>

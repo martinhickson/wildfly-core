@@ -19,7 +19,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-elytron-integration}"/>
+        <artifact name="${io.github.martinhickson:wildfly-elytron-integration}"/>
     </resources>
 
     <dependencies>

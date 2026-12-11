@@ -6,12 +6,12 @@ on:
       version:
         description: 'Release version (e.g., 28.0.2-bravura-2)'
         required: true
-        default: '28.0.1.12-bravura-12'
+        default: '28.0.1.14-bravura-14'
         type: string
       release_branch:
         description: 'Release branch name'
         required: true
-        default: 'release/28.0.1.12-bravura-12'
+        default: 'release/28.0.1.14-bravura-14'
         type: string
       source_branch:
         description: 'Source branch to create release from'
@@ -246,8 +246,10 @@ jobs:
               # server, plus each parent POM and the imported test BOM. WildFly's
               # published jars also depend on subsystem, threads, request-controller,
               # jmx, event-logger, and io/subsystem. io is the IO BOM; the jar is
-              # io/subsystem. Central has to resolve those from the same bundle.
-              PROJECT_LIST='.,cli,controller,controller-client,core-management,core-management/core-management-client,core-security,deployment-repository,domain-http,domain-http/interface,domain-management,embedded,event-logger,io,io/spi,io/subsystem,jmx,network,platform-mbean,process-controller,protocol,remoting,remoting/subsystem,request-controller,server,service,subsystem,testbom,threads,version'
+              # io/subsystem. host-controller carries the domain half of
+              # CVE-2026-12977 and depends on management-client-content. elytron
+              # is wildfly-elytron-integration, the CVE-2025-23368 jar.
+              PROJECT_LIST='.,cli,controller,controller-client,core-management,core-management/core-management-client,core-security,deployment-repository,domain-http,domain-http/interface,domain-management,embedded,elytron,event-logger,host-controller,io,io/spi,io/subsystem,jmx,management-client-content,network,platform-mbean,process-controller,protocol,remoting,remoting/subsystem,request-controller,server,service,subsystem,testbom,threads,version'
               INSTALL_LIST="${REACTOR_INSTALL}"
               echo "Maven Central package set: Limited (compile/runtime closure of wildfly-cli, wildfly-controller, and wildfly-server)"
               ;;

@@ -11,9 +11,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.wildfly.core</groupId>
+        <groupId>io.github.martinhickson</groupId>
         <artifactId>wildfly-core-parent</artifactId>
-        <version>28.0.1.Final</version>
+        <version>28.0.1.12-bravura-12</version>
     </parent>
 
     <artifactId>wildfly-logging</artifactId>
@@ -28,7 +28,7 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-testbom</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
@@ -114,7 +114,7 @@
         </dependency>
 
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-controller</artifactId>
         </dependency>
 
@@ -124,7 +124,7 @@
         </dependency>
 
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-server</artifactId>
         </dependency>
 
@@ -207,7 +207,7 @@
         </dependency>
 
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-subsystem-test</artifactId>
             <type>pom</type>
             <scope>test</scope>

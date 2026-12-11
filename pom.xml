@@ -14,19 +14,19 @@
       <relativePath/>
     </parent>
 
-    <groupId>org.wildfly.core</groupId>
+    <groupId>io.github.martinhickson</groupId>
     <artifactId>wildfly-core-parent</artifactId>
-    <version>28.0.1.Final</version>
+    <version>28.0.1.12-bravura-12</version>
 
     <packaging>pom</packaging>
 
-    <name>WildFly: Core Parent Aggregator</name>
-    <description>WildFly: Core Parent Aggregator</description>
+    <name>WildFly Core fork</name>
+    <description>Fork of WildFly Core, published from github.com/martinhickson/wildfly-core.</description>
 
     <licenses>
         <license>
             <name>Apache License 2.0</name>
-            <url>http://repository.jboss.org/licenses/apache-2.0.txt</url>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
             <distribution>repo</distribution>
         </license>
     </licenses>
@@ -35,7 +35,33 @@
         <connection>scm:git:${wildfly.core.scm.connection}</connection>
         <developerConnection>scm:git:${wildfly.core.scm.connection}</developerConnection>
         <url>${wildfly.core.scm.url}</url>
+        <tag>28.0.1.12-bravura-12</tag>
     </scm>
+    <url>https://github.com/martinhickson/wildfly-core</url>
+
+    <organization>
+        <name>Martin Hickson</name>
+        <url>https://github.com/martinhickson</url>
+    </organization>
+
+    <developers>
+        <developer>
+            <id>martinhickson</id>
+            <name>Martin Hickson</name>
+            <organization>Martin Hickson</organization>
+            <organizationUrl>https://github.com/martinhickson</organizationUrl>
+        </developer>
+    </developers>
+
+    <issueManagement>
+        <system>GitHub</system>
+        <url>https://github.com/martinhickson/wildfly-core/issues</url>
+    </issueManagement>
+
+    <ciManagement>
+        <system>GitHub Actions</system>
+        <url>https://github.com/martinhickson/wildfly-core/actions</url>
+    </ciManagement>
 
     <!--
         Build configuration.  Override JBoss Parent settings as necessary.
@@ -140,8 +166,8 @@
         <wildfly.dist.output.dir>dist/target/${server.output.dir.prefix}-${wildfly.core.release.version}</wildfly.dist.output.dir>
         <!-- Release Info -->
         <wildfly.core.release.version>${project.version}</wildfly.core.release.version>
-        <wildfly.core.scm.connection>git@github.com:wildfly/wildfly-core.git</wildfly.core.scm.connection>
-        <wildfly.core.scm.url>https://github.com/wildfly/wildfly-core</wildfly.core.scm.url>
+        <wildfly.core.scm.connection>https://github.com/martinhickson/wildfly-core.git</wildfly.core.scm.connection>
+        <wildfly.core.scm.url>https://github.com/martinhickson/wildfly-core</wildfly.core.scm.url>
 
         <!-- JPMS settings for use in MANIFEST.MF files of jars that can 'embed' a Wildfly server,
              e.g. a bootable jar or a jboss-cli-client.jar.
@@ -665,7 +691,7 @@
                     <dependencies>
                         <!-- feature-spec-gen uses wildfly-embedded to generate the feature specs, hence the designated wildfly-embedded version must match the pack one -->
                         <dependency>
-                            <groupId>org.wildfly.core</groupId>
+                            <groupId>io.github.martinhickson</groupId>
                             <artifactId>wildfly-embedded</artifactId>
                             <version>${project.version}</version>
                         </dependency>
@@ -1338,145 +1364,145 @@
                 </exclusions>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-cli</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-cli</artifactId>
                 <version>${project.version}</version>
                 <classifier>client</classifier>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-controller</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-controller-client</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-channel</artifactId>
                 <version>${project.version}</version>
                 <type>yaml</type>
                 <classifier>channel</classifier>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-dist</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
             </dependency>
             <!-- Modules in this project -->
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-feature-pack</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-feature-pack</artifactId>
                 <version>${project.version}</version>
                 <type>zip</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-feature-pack-common</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-feature-pack-common</artifactId>
                 <version>${project.version}</version>
                 <type>zip</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-feature-pack-ee-10-api</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-feature-pack-ee-10-api</artifactId>
                 <version>${project.version}</version>
                 <type>zip</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-feature-pack-galleon-common</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-feature-pack-galleon-common</artifactId>
                 <version>${project.version}</version>
                 <type>zip</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-feature-pack-parent</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-galleon-pack</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-galleon-pack</artifactId>
                 <version>${project.version}</version>
                 <type>zip</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-management-client</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-management-subsystem</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-manifest</artifactId>
                 <version>${project.version}</version>
                 <type>yaml</type>
                 <classifier>manifest</classifier>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-model-test-controller-optional</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-model-test-framework</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-security</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-test-runner</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-core-testsuite-shared</artifactId>
                 <version>${project.version}</version>
                 <exclusions>
@@ -1487,173 +1513,173 @@
                 </exclusions>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-deployment-repository</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-deployment-scanner</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-discovery</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-domain-http-error-context</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-domain-http-interface</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-domain-management</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-elytron-integration</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-elytron-tool-wrapper</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-embedded</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-event-logger</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-host-controller</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-io</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-io-spi</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-jmx</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-jar-runtime</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-jar-boot</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-logging</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-management-client-content</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-model-test</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-network</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-patching</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-platform-mbean</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-process-controller</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-protocol</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-remoting</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-request-controller</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-security-manager</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-server</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-service</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-subsystem</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-subsystem-test</artifactId>
                 <version>${project.version}</version>
                 <type>pom</type>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-subsystem-test-framework</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-threads</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-version</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -2218,7 +2244,7 @@
             </dependency>
 
             <dependency>
-                <groupId>org.wildfly.core</groupId>
+                <groupId>io.github.martinhickson</groupId>
                 <artifactId>wildfly-installation-manager</artifactId>
                 <version>${project.version}</version>
             </dependency>

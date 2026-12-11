@@ -15,7 +15,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-request-controller}"/>
+        <artifact name="${io.github.martinhickson:wildfly-request-controller}"/>
     </resources>
 
     <dependencies>

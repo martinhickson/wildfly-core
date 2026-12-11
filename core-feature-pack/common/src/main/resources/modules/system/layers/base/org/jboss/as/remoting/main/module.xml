@@ -15,7 +15,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-remoting}"/>
+        <artifact name="${io.github.martinhickson:wildfly-remoting}"/>
     </resources>
 
     <dependencies>

@@ -6,7 +6,7 @@
 <module xmlns="urn:jboss:module:1.9" name="org.wildfly.service">
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-service}"/>
+        <artifact name="${io.github.martinhickson:wildfly-service}"/>
     </resources>
 
     <dependencies>

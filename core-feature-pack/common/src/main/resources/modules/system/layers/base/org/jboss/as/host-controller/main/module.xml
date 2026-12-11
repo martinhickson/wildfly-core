@@ -14,7 +14,7 @@
     <main-class name="org.jboss.as.host.controller.Main"/>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-host-controller}"/>
+        <artifact name="${io.github.martinhickson:wildfly-host-controller}"/>
     </resources>
 
     <dependencies>

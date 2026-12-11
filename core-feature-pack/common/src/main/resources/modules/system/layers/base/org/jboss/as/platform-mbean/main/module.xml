@@ -15,7 +15,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-platform-mbean}"/>
+        <artifact name="${io.github.martinhickson:wildfly-platform-mbean}"/>
     </resources>
 
     <dependencies>

@@ -15,7 +15,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-protocol}"/>
+        <artifact name="${io.github.martinhickson:wildfly-protocol}"/>
     </resources>
 
     <dependencies>

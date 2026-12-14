@@ -220,6 +220,10 @@ jobs:
               -path '*/target/resources/packages/org.wildfly.core.wildfly-cli.shaded' -o \
               -path '*/target/resources/packages/org.wildfly.core.wildfly-elytron-tool-wrapper.shaded' \
             \) -print0 | xargs -0 -r rm -rf
+          # The parent declares repository id github as the jsonp-api package.
+          # GitHub Packages answers 401 for every other artifact, and Maven
+          # then fails the build. The json fork is already installed locally.
+          # Send that repository id to Maven Central.
           cat > ~/.m2/settings.xml <<EOF
           <settings>
             <servers>
@@ -229,21 +233,34 @@ jobs:
                 <password>${MAVEN_CENTRAL_PASSWORD}</password>
               </server>
             </servers>
+            <mirrors>
+              <mirror>
+                <id>central-for-github-id</id>
+                <url>https://repo.maven.apache.org/maven2</url>
+                <mirrorOf>github</mirrorOf>
+              </mirror>
+            </mirrors>
           </settings>
           EOF
           echo "${MAVEN_CENTRAL_GPG_PRIVATE_KEY}" | gpg --batch --import --pinentry-mode loopback
           PACKAGE_SET="${{ github.event.inputs.central_package_set }}"
+          REACTOR_INSTALL='!testsuite/standalone,!testsuite/elytron,!testsuite/embedded,!testsuite/scripts,!component-matrix-builder'
           case "${PACKAGE_SET}" in
             "Limited Package Set")
               # BASE-474431 lists wildfly-controller and wildfly-server. The same
               # ticket records that wildfly-cli still shades the vulnerable artifact.
               # The parent is included because the groupId rewrite points these jars
               # at this reactor parent rather than the public WildFly parent.
+              # The first build installed the reactor as org.wildfly.core. The
+              # rewritten poms depend on io.github.martinhickson, so install that
+              # reactor before deploying the limited set.
               PROJECT_LIST='.,cli,controller,server'
+              INSTALL_LIST="${REACTOR_INSTALL}"
               echo "Maven Central package set: Limited (wildfly-core-parent, wildfly-cli, wildfly-controller, wildfly-server)"
               ;;
             "Full Package Set")
-              PROJECT_LIST='!testsuite/standalone,!testsuite/elytron,!testsuite/embedded,!testsuite/scripts,!component-matrix-builder'
+              PROJECT_LIST="${REACTOR_INSTALL}"
+              INSTALL_LIST=''
               echo "Maven Central package set: Full"
               ;;
             *)
@@ -251,6 +268,10 @@ jobs:
               exit 1
               ;;
           esac
+          if [ -n "${INSTALL_LIST}" ]; then
+            mvn -B -ntp install -pl "${INSTALL_LIST}" -DskipTests -Denforcer.skip -Dcheckstyle.skip \
+              -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true
+          fi
           mvn -B -ntp deploy -Pcentral-release -DskipTests -Denforcer.skip -Dcheckstyle.skip \
             -DnoCompile -Dgalleon.skip=true -Dwildfly.provision.skip=true \
             -pl "${PROJECT_LIST}" \

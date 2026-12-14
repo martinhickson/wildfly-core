@@ -29,7 +29,7 @@
         <module name="javax.json.api" />
     </dependencies>
     <resources>
-        <artifact name="${org.glassfish:jakarta.json}">
+        <artifact name="${io.github.martinhickson:jakarta.json}">
             <filter>
                 <!-- This artifact packages both the API and the impl in the same jar,
                      but we want to use our own API jar (see javax.json.api module).

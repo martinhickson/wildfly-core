@@ -232,9 +232,20 @@
             <groupId>org.jboss.stdio</groupId>
             <artifactId>jboss-stdio</artifactId>
         </dependency>
+        <!-- Shaded into the CLI client jar. Uses the martinhickson/jsonp-api fork of
+             org.glassfish:jakarta.json:1.1.6, which limits the JSON parser nesting depth
+             (jakartaee/jsonp-api#488) so deeply nested documents cannot exhaust the stack.
+             The wildcard exclusion drops the fork's transitive jakarta.json-api: the same javax.json
+             API the formatter needs is bundled inside this jar. -->
         <dependency>
-            <groupId>org.glassfish</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>jakarta.json</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- Test Dependencies -->

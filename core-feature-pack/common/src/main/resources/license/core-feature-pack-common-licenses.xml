@@ -216,7 +216,7 @@
       </licenses>
     </dependency>
     <dependency>
-      <groupId>org.glassfish</groupId>
+      <groupId>io.github.martinhickson</groupId>
       <artifactId>jakarta.json</artifactId>
       <licenses>
         <license>

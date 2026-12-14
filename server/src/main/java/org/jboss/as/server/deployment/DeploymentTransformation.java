@@ -25,6 +25,7 @@ import java.util.ServiceLoader;
 
 import org.jboss.as.controller.OperationContext;
 import org.jboss.as.controller.OperationFailedException;
+import org.jboss.as.controller.operations.validation.DeploymentSourceValidator;
 import org.jboss.as.server.controller.resources.DeploymentAttributes;
 import org.jboss.as.server.deployment.transformation.DeploymentTransformer;
 import org.jboss.as.server.logging.ServerLogger;
@@ -45,7 +46,8 @@ class DeploymentTransformation {
         return iter.hasNext() ? iter.next() : null;
     }
 
-    public InputStream doTransformation(OperationContext context, ModelNode contentItemNode, String name, InputStream in) throws IOException, OperationFailedException {
+    public InputStream doTransformation(OperationContext context, ModelNode contentItemNode, String name, InputStream in,
+            DeploymentSourceValidator deploymentSourceValidator) throws IOException, OperationFailedException {
         if(deploymentTransformer == null) {
             return in;
         }
@@ -61,7 +63,7 @@ class DeploymentTransformation {
                     t.getCause().getCause() instanceof IOException &&
                     t.getCause().getCause().getMessage().contains("during transformation. Error code 3")) {
                 ServerLogger.ROOT_LOGGER.tracef(t, "Ignoring transformation error and using original archive %s", name);
-                return getInputStream(context, contentItemNode);
+                return getInputStream(context, contentItemNode, deploymentSourceValidator);
             } else {
                 throw t;
             }

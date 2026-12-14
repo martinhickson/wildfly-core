@@ -28,9 +28,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.wildfly.core</groupId>
+        <groupId>io.github.martinhickson</groupId>
         <artifactId>wildfly-core-feature-pack-parent</artifactId>
-        <version>18.1.2.Final</version>
+        <version>18.1.2.11-bravura-11</version>
     </parent>
 
     <artifactId>wildfly-core-galleon-pack</artifactId>
@@ -86,11 +86,11 @@
 
         <!-- Add this dependency to make sure that the core model is tested before we build the server -->
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-core-model-test-framework</artifactId>
             <exclusions>
                 <exclusion>
-                    <groupId>org.wildfly.core</groupId>
+                    <groupId>io.github.martinhickson</groupId>
                     <artifactId>wildfly-model-test</artifactId>
                 </exclusion>
             </exclusions>

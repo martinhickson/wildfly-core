@@ -27,9 +27,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.wildfly.core</groupId>
+        <groupId>io.github.martinhickson</groupId>
         <artifactId>wildfly-core-parent</artifactId>
-        <version>18.1.2.Final</version>
+        <version>18.1.2.11-bravura-11</version>
     </parent>
 
     <artifactId>wildfly-embedded</artifactId>
@@ -67,7 +67,7 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-controller-client</artifactId>
             <exclusions>
                 <exclusion>
@@ -104,7 +104,7 @@
              module path. These do not need to be visible to the
              embedding app's classloader and are thus treated as 'provided' -->
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-controller</artifactId>
             <exclusions>
                 <exclusion>
@@ -115,7 +115,7 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-server</artifactId>
             <exclusions>
                 <exclusion>
@@ -126,7 +126,7 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-host-controller</artifactId>
             <exclusions>
                 <exclusion>
@@ -187,7 +187,7 @@
             <!-- As far as embedded is concerned, this is compile time only as it's just used
                  to import a single constant. At runtime the module is used transitively, but not
                  directly by the code in this maven module. -->
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-process-controller</artifactId>
             <exclusions>
                 <exclusion>

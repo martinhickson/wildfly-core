@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.wildfly.core</groupId>
+        <groupId>io.github.martinhickson</groupId>
         <artifactId>wildfly-core-testsuite</artifactId>
-        <version>18.1.2.Final</version>
+        <version>18.1.2.11-bravura-11</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -17,7 +17,7 @@
 
     <dependencies>
          <dependency>
-            <groupId>org.wildfly.core</groupId>
+            <groupId>io.github.martinhickson</groupId>
             <artifactId>wildfly-core-testsuite-shared</artifactId>
         </dependency>
     </dependencies>
@@ -69,7 +69,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -101,7 +101,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -137,7 +137,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -173,7 +173,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -209,7 +209,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -245,7 +245,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -281,7 +281,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -317,7 +317,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -353,7 +353,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -389,7 +389,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -425,7 +425,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -461,7 +461,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -497,7 +497,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -533,7 +533,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -569,7 +569,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>
@@ -605,7 +605,7 @@
                                     </plugin-options>
                                     <feature-packs>
                                         <feature-pack>
-                                            <groupId>org.wildfly.core</groupId>
+                                            <groupId>io.github.martinhickson</groupId>
                                             <artifactId>wildfly-core-galleon-pack</artifactId>
                                             <version>${project.version}</version>
                                             <inherit-configs>false</inherit-configs>

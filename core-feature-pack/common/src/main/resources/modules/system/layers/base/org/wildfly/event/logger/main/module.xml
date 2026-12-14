@@ -25,7 +25,7 @@
     </properties>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-event-logger}"/>
+        <artifact name="${io.github.martinhickson:wildfly-event-logger}"/>
     </resources>
 
     <dependencies>

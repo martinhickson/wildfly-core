@@ -34,7 +34,7 @@
     </exports>
 
     <resources>
-        <artifact name="${org.wildfly.core:wildfly-embedded}"/>
+        <artifact name="${io.github.martinhickson:wildfly-embedded}"/>
     </resources>
 
     <dependencies>
